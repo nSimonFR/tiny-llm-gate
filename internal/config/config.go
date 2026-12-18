@@ -28,6 +28,11 @@ type Config struct {
 	// /v0/management API, so T3 Code can add the gate as a usage hub. Unset
 	// keeps the routes unregistered.
 	Management *Management `yaml:"management,omitempty"`
+	// Quota serves GET /v0/quota: the oauth_chatgpt providers' usage windows
+	// in T3 Code's HTTP quota format, read-only and without a key, so a T3
+	// policy can name the gate as a usage source without holding a
+	// credential. Unset keeps the route unregistered.
+	Quota *Quota `yaml:"quota,omitempty"`
 	// CodexCatalog serves GET /codex/models in Codex CLI's own catalog format,
 	// so a Codex model provider can point model_catalog_url at the gate and
 	// list exactly these models. Unset keeps the route unregistered.
@@ -134,6 +139,13 @@ type CodexCatalog struct {
 	Template string `yaml:"template,omitempty"`
 	// ClientVersion is sent upstream when the caller sends none.
 	ClientVersion string `yaml:"client_version,omitempty"`
+}
+
+// Quota configures GET /v0/quota.
+type Quota struct {
+	// ProviderInstanceID ties the accounts to a T3 provider instance
+	// (e.g. "codex"), so T3 shows them beside that provider's threads.
+	ProviderInstanceID string `yaml:"provider_instance_id,omitempty"`
 }
 
 // Management is the credential for the /v0/management routes. Exactly one of
