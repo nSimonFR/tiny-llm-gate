@@ -29,6 +29,9 @@ type anthropicRoute struct {
 }
 
 type Server struct {
+	// quota caches the last /v0/quota answer (quota.go).
+	quota quotaCache
+
 	cfg      *config.Config
 	resolver *resolve.Resolver
 	client   *http.Client
@@ -276,6 +279,11 @@ func (s *Server) Handler() http.Handler {
 		mux.HandleFunc("GET /v0/management/auth-files", s.management(s.handleAuthFiles))
 		mux.HandleFunc("POST /v0/management/api-call", s.management(s.handleAPICall))
 		mux.HandleFunc("POST /v0/management/reset-quota", s.management(s.handleResetQuota))
+	}
+
+	if s.cfg.Quota != nil {
+		// No guard: it serves usage percentages only, never a token.
+		mux.HandleFunc("GET /v0/quota", s.handleQuota)
 	}
 
 	if s.cfg.CodexCatalog != nil {

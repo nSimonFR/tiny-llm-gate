@@ -101,6 +101,8 @@ client_keys:                # optional; when set, every LLM route needs a key
     models: ["openai/*"]    # optional allowlist (names, slugs, prefix*)
     rpm: 60                 # optional requests/minute
 
+quota:                      # optional; serves GET /v0/quota (no key) for a T3 `http` usage source
+  provider_instance_id: codex
 management:                 # optional; serves /v0/management for usage hubs
   key_file: /run/secrets/tlg-management   # or key: <string>
 
@@ -139,6 +141,7 @@ See [`testdata/example-config.yaml`](testdata/example-config.yaml) for a fuller 
 | GET    | `/v0/management/auth-files` | Subscription accounts (`anthropic.accounts`, `oauth_chatgpt` providers), when `management:` is set |
 | POST   | `/v0/management/api-call`   | Relay a usage request to `api.anthropic.com` / `chatgpt.com` with one account's token |
 | POST   | `/v0/management/reset-quota` | Lift the gate's cooldown on an account |
+| GET    | `/v0/quota`                 | Codex (`oauth_chatgpt`) usage windows in T3 Code's HTTP quota format, no key, when `quota:` is set |
 | GET    | `/codex/models`        | Codex CLI catalog of `codex_catalog.models`, for a provider's `model_catalog_url` (replaces Codex's built-in list) |
 | GET    | `/health`              | liveness |
 | GET    | `/ready`               | readiness (config loaded) |
